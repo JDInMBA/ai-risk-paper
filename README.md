@@ -25,21 +25,24 @@ pip install -r code/requirements.txt
 
 Scripts `01` and `02` refetch the raw data. The cached files in `data/` are the ones the
 paper uses; Yahoo Finance re-adjusts historical prices for later splits and dividends, so
-a fresh download will not reproduce the published numbers. Run from `03`:
+a fresh download will not reproduce the published numbers. For the same reason the holdout
+window of Section 7.10 is kept in its own file, `data/prices_oos.csv`; `14_out_of_sample.py`
+downloads it only if that file is absent, and reads it otherwise. Run from `03`:
 
 ```bash
 cd code
 for s in 03_tail_risk 04_bubble_credit 05_cross_section_events 05b_robustness \
-         05c_tail_beta_panel 06_ml_tail_events 06b_ml_stress_days 07_var_backtest \
-         07b_placebo_var 08_commitment_stress 09_ipo_cohort 13_audit_checks \
-         13b_audit_robustness; do python $s.py || break; done
+         05c_tail_beta_panel 05d_power 06_ml_tail_events 06b_ml_stress_days 07_var_backtest \
+         07b_placebo_var 08_commitment_stress 09_ipo_cohort 14_out_of_sample \
+         13_audit_checks 13b_audit_robustness; do python $s.py || break; done
 ```
 
 About 27 minutes, of which `06_ml_tail_events.py` is 21. Rebuilding the figures and the
 manuscript additionally needs pandoc and Node with Playwright:
 
 ```bash
-python 10_figures.py && python 11_build_manuscripts.py && python 12_submission_docs.py
+python 10_figures.py && python 11_build_manuscripts.py && \
+  python 12_submission_docs.py && python 12c_additional_file_1.py
 ```
 
 Refetching from SEC EDGAR requires your own contact address in `UA` in

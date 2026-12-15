@@ -41,3 +41,27 @@ Refreshed 19 November
   sorted order moved the tick-loss and Diebold-Mariano statistics by at most 1.4e-05;
   no exceedance count, coverage p-value or Basel colour changed, and the manuscript
   rebuilt byte-identical. 07 and 07b were each run twice to confirm.
+
+22 November 2026
+  Added cs_power.csv, produced by code/05d_power.py: design-based power of the FLD-3
+  permutation test in the P2 cross-section. Seeded (default_rng(31)); two consecutive
+  runs in this environment produce the file byte for byte. No other file changed.
+
+14 December 2026
+  Added oos_by_group.csv, oos_worst_days.csv, oos_fld3_firms.csv and oos_summary.csv,
+  produced by code/14_out_of_sample.py: the holdout window of Section 7.10, 6 November to
+  11 December 2026, which runs from the end of the estimation sample to the submission of
+  the paper. Its prices are in data/prices_oos.csv, downloaded on 14 December 2026 and read
+  from that file afterwards. The estimation sample in data/prices.csv was NOT refetched, so
+  no other result changed; a test download on 14 December showed Yahoo had re-adjusted five
+  tickers (GOOGL, HPE, TSM, UNH, WMT) by up to 0.64% within the holdout window alone, which
+  is why the two windows are kept in separate files. The permutation tests are seeded
+  (default_rng(31)) and two consecutive runs in this environment produce the files byte for
+  byte. audit_unit_checks.csv was refreshed in the same run: 13_audit_checks.py gained three
+  checks on the holdout statistics (the tail-day gap by hand, the conditional coefficient
+  against statsmodels OLS, and the permutation p-value under a second seed). The nine earlier
+  checks and their recorded values are unchanged.
+
+  An earlier 6 December 2026 run of the same script covered 6 November to 4 December only;
+  it was superseded by this one so that the holdout ends at the submission date rather than
+  ten days before it.

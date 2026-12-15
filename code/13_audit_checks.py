@@ -83,4 +83,31 @@ nu, a = 5.0, 0.025; sc = np.sqrt((nu-2)/nu); q = tdist.ppf(a, nu)
 es_formula = -(tdist.pdf(q, nu)/a)*((nu+q**2)/(nu-1))*sc
 z = tdist.rvs(nu, size=4_000_000, random_state=5)*sc; es_mc = z[z <= np.quantile(z, a)].mean()
 chk("Standardised-t ES formula vs Monte Carlo", abs(es_formula-es_mc) < 0.01, f"{es_formula:.4f} vs {es_mc:.4f}")
+# 9. holdout statistics of Section 7.10, recomputed independently of 14_out_of_sample.py
+FI = pd.read_csv("../results/oos_fld3_firms.csv").set_index("ticker")
+OS = pd.read_csv("../results/oos_summary.csv").iloc[0]
+A = FI[FI.fld >= 1]; tr = A.fld == 3
+g_hand = A.worst_mean[tr].mean() - A.worst_mean[~tr].mean()
+chk("Holdout FLD-3 tail-day gap, hand computation", abs(g_hand - OS.perm_worst_mean_gap) < 1e-10,
+    f"{g_hand:.6f} vs {OS.perm_worst_mean_gap:.6f}")
+CS = pd.read_csv("../results/cross_section_P2.csv").set_index("ticker")[["logmcap","lev"]]
+Wd = A.join(CS).dropna(subset=["logmcap","lev"])
+ols = sm.OLS(Wd.worst_mean, sm.add_constant(pd.DataFrame(
+    {"fld3": (Wd.fld == 3).astype(float), "logmcap": Wd.logmcap, "lev": Wd.lev}))).fit()
+chk("Holdout conditional FLD-3 coefficient vs statsmodels OLS",
+    abs(ols.params["fld3"] - OS.perm_cond_gap) < 1e-8,
+    f"{ols.params['fld3']:.6f} vs {OS.perm_cond_gap:.6f} (OLS p = {ols.pvalues['fld3']:.3f})")
+rng9 = np.random.default_rng(99); idx = A.index; k9 = int(tr.sum())
+
+
+def g9():
+    """Treated minus untreated mean under one relabelling; the two sets partition the complex."""
+    pick = idx[rng9.choice(len(idx), k9, replace=False)]
+    m = A.index.isin(pick)
+    return A.worst_mean[m].mean() - A.worst_mean[~m].mean()
+draws = np.array([g9() for _ in range(1999)])
+p_new = float((np.abs(draws) >= abs(g_hand)).mean())
+chk("Holdout permutation p stable under a different seed", abs(p_new - OS.perm_worst_mean_p) < 0.03,
+    f"{p_new:.3f} vs {OS.perm_worst_mean_p:.3f} (1,999 draws each)")
+
 pd.DataFrame(out, columns=["check","result","detail"]).to_csv("../results/audit_unit_checks.csv", index=False)

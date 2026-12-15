@@ -1,5 +1,6 @@
 """12_submission_docs.py - cover letters, title pages and highlights for each target journal."""
 import re, subprocess
+from datetime import date
 from pathlib import Path
 import importlib.util
 spec = importlib.util.spec_from_file_location("b", Path(__file__).with_name("11_build_manuscripts.py")); b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
@@ -12,12 +13,11 @@ def counts(md_path):
     figs = len(re.findall(r"!\[Figure \d+", md)); tabs = len(set(re.findall(r"\*Table (\d+)\.", md)))
     body = re.sub(r"\|.*\|", " ", body); body = re.sub(r"!\[.*?\]\(.*?\)\{.*?\}", " ", body)
     return len(re.findall(r"\b\w[\w'.%-]*\b", body)), figs, tabs
-LETTER = """[Your name]
-[Department, Institution]
-[City, Country]
-[Email] | [Phone]
+LETTER = """{author}
+{affil}
+{email}
 
-[Date]
+{today}
 
 The Editor{ed}
 {journal}
@@ -28,11 +28,13 @@ Re: Submission of the manuscript "{title}"
 
 I am submitting the above manuscript for consideration as {atype} in {journal}.
 
-Frontier AI laboratories have committed to spend many times their revenue, and listed cloud, chip and data-centre suppliers now carry those commitments as backlog. Anthropic's 2026 registration statement puts its committed spend at about $895 billion against trailing revenue of $35 billion, and OpenAI has filed confidentially for its own listing. The paper asks whether this dependence shows up in suppliers' tail risk, whether standard VaR models cover it and whether machine learning can predict it, using daily data on 69 US-traded firms from 2021 to November 2026, a frontier-lab dependence score built from SEC filings, and the contract terms in the S-1.
+Frontier AI laboratories have committed to spend many times their revenue, and listed cloud, chip and data-centre suppliers now carry those commitments as backlog. Anthropic's 2026 registration statement puts its committed spend at about $895 billion against trailing revenue of $35 billion, Anthropic listed on Nasdaq on 19 November 2026 in the largest initial public offering on record, and OpenAI has filed confidentially for its own listing. The paper asks whether this dependence shows up in suppliers' tail risk, whether standard VaR models cover it and whether machine learning can predict it, using daily data on 69 US-traded firms from 2021 to November 2026, a frontier-lab dependence score built from SEC filings, and the contract terms in the S-1.
 
-The main findings are that lab-dependent firms became the riskiest part of the AI sector after September 2025 but that their extra risk runs through exposure to the AI factor rather than a separate crash channel; that standard VaR models under-cover a lab-dependent basket at the 95% level while passing for control firms; that machine-learning models cannot time these tail events; and that contract-level stress losses, though material for Oracle, CoreWeave and Cerebras, are far smaller than the drawdowns those firms have already suffered. {fit}
+The main findings are that lab-dependent firms became the riskiest part of the AI sector after September 2025 but that their extra risk runs through exposure to the AI factor rather than a separate crash channel; that standard VaR models under-cover a lab-dependent basket at the 95% level while passing for control firms; that machine-learning models cannot time these tail events; and that contract-level stress losses, though material for Oracle, CoreWeave and Cerebras, are far smaller than the drawdowns those firms have already suffered. Every trading day between the end of the estimation sample and this submission, twenty-five in all, is held back as a holdout; the window contains Anthropic's listing and three further AI sell-offs and enters no estimate in the paper. The ranking of the dependence groups by tail loss is reproduced exactly, the lab-dependence gap is larger than in sample and significant at 5%, and the lab-dependent group is the only one of the four to end the window higher, which is what the paper's factor-leverage reading implies. {fit}
 
 The manuscript is original, has not been published elsewhere and is not under consideration by another journal. I am the sole author and have approved the manuscript for submission. I declare no competing interests, financial or non-financial.
+
+Two points on journal policies. First, the Acknowledgements section of the title page discloses my use of a large language model in preparing this work, in line with Springer Nature's risk-assessment framework for the use of artificial intelligence in research publishing; the research question and design, the hand-coded exposure scores, the verification of every estimate and all conclusions are my own, and I take full responsibility for the article. Second, because review is double-anonymous, the manuscript omits a reference-list citation to the archived replication package, whose persistent identifier would reveal my identity; the Availability of data and materials statement on the title page gives that identifier in full, and I will add the corresponding reference on acceptance.
 
 All data are from public sources, and the code and processed data that reproduce every table and figure are deposited in a public repository with a persistent identifier, cited in the Availability of data and materials statement. The analysis is deterministic: two independent runs reproduce every reported table bit for bit, and the package includes the script that checks this.
 
@@ -60,7 +62,9 @@ for folder, j in J.items():
     if not (DR / folder / j["md"]).exists():
         continue   # that variant has not been built
     od = DR / folder
-    to_docx(LETTER.format(title=b.TITLE, author=b.AUTHOR, **{k: j[k] for k in ["journal","ed","atype","fit"]}), od / f"Cover_Letter_{j['short']}.docx")
+    to_docx(LETTER.format(title=b.TITLE, author=b.AUTHOR, affil=b.AFFIL, email=b.EMAIL,
+                          today=date.today().strftime("%-d %B %Y"),
+                          **{k: j[k] for k in ["journal","ed","atype","fit"]}), od / f"Cover_Letter_{j['short']}.docx")
     if j["anon"]:
         w, nf, nt = counts(od / j["md"])
         tp = f"""# Title page

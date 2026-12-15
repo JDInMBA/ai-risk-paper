@@ -10,5 +10,6 @@ matplotlib==3.11.2
 yfinance==1.8.0
 requests==2.34.2
 python-docx==1.2.0
+patsy==1.0.3
 pyarrow
 # Document build also needs: pandoc (>=3), Node.js with the 'playwright' package and Chromium (for PDF export)

@@ -61,6 +61,15 @@ perm = rb[rb["drop"].str.startswith("PERM")].set_index("spec")["t"]
 for spec, lab in (("MES", "MES"), ("ES5", "ES"), ("LTD", "tail dependence")):
     want(f"permutation p, {lab}", f"{perm[spec]:.3f}", perm[spec])
 
+# design-based power of that test
+pw = csv("cs_power.csv").set_index("spec")
+want("permutation test size", f"{pw.loc['MES','size_at_null']:.3f}", pw.loc["MES", "size_at_null"])
+for col, lab in (("power_4", "MES power at 4 points"), ("power_3", "MES power at 3 points"),
+                 ("power_2", "MES power at 2 points")):
+    want(lab, f"{pw.loc['MES', col]*100:.0f}%", pw.loc["MES", col])
+want("LTD power at 0.3", f"{pw.loc['LTD','power_0.3']*100:.0f}%", pw.loc["LTD", "power_0.3"])
+want("LTD power at 0.2", f"{pw.loc['LTD','power_0.2']*100:.0f}%", pw.loc["LTD", "power_0.2"])
+
 # machine learning
 for h in (1, 5, 10):
     mm = csv(f"ml_metrics_h{h}.csv")
@@ -81,6 +90,32 @@ ex = st[(st.margin == 0.30) & (st.case == "base") & (st.scenario == "Extreme")].
 trio = ex.reindex(["ORCL", "CRWV", "CBRS"])
 want("extreme-scenario loss, low end", f"{trio.min():.0f}%", trio.min())
 want("extreme-scenario loss, high end", f"{trio.max():.0f}%", trio.max())
+
+# holdout window, Section 7.10
+og = csv("oos_by_group.csv").set_index("fld")
+os_ = csv("oos_summary.csv").iloc[0]
+for g in (3, 2, 1, 0):
+    want(f"holdout tail-day return, FLD {g}", f"{abs(og.loc[g,'worst_mean']):.2f}%", og.loc[g, "worst_mean"])
+    want(f"holdout downside beta, FLD {g}", f"{og.loc[g,'down_beta']:.2f}", og.loc[g, "down_beta"])
+    want(f"in-sample tail-day return, FLD {g}", f"{abs(og.loc[g,'worst_mean_P2']):.2f}%", og.loc[g, "worst_mean_P2"])
+    want(f"in-sample downside beta, FLD {g}", f"{og.loc[g,'down_beta_P2']:.2f}", og.loc[g, "down_beta_P2"])
+want("holdout FLD-3 cumulative return", f"+{og.loc[3,'cum_ret']:.2f}%", og.loc[3, "cum_ret"])
+want("holdout FLD-2 cumulative return", f"{abs(og.loc[2,'cum_ret']):.2f}%", og.loc[2, "cum_ret"])
+want("holdout S&P 500 ETF return", f"{abs(os_.ret_spy):.2f}%", os_.ret_spy)
+want("holdout length", f"{os_.n_days:.0f} trading days", os_.n_days)
+want("holdout tail-day count", "six worst days", os_.kworst)
+want("lab trading days", f"first {('sixteen' if os_.lab_days == 16 else os_.lab_days)} trading days", os_.lab_days)
+assert og.loc[3, "cum_ret"] > 0 and (og.drop(index=3).cum_ret < 0).all(), \
+    "prose says FLD 3 is the only group to end the window higher; results disagree"
+want("holdout permutation gap", f"{abs(os_.perm_worst_mean_gap):.2f} percentage points", os_.perm_worst_mean_gap)
+want("holdout permutation p", f"(p = {os_.perm_worst_mean_p:.3f})", os_.perm_worst_mean_p)
+want("holdout conditional gap", f"{abs(os_.perm_cond_gap):.2f} points", os_.perm_cond_gap)
+want("holdout conditional p", f"(p = {os_.perm_cond_p:.3f})", os_.perm_cond_p)
+want("lab first close", f"${os_.lab_first_close:.2f}", os_.lab_first_close)
+want("lab return over holdout", f"{os_.lab_ret_pct:.1f}%", os_.lab_ret_pct)
+want("lab beta to AI index", f"beta to the AI index was {os_.lab_beta_ai:.2f}", os_.lab_beta_ai)
+want("best AI day, FLD 3", f"group {os_.best_day_fld3:.1f}%", os_.best_day_fld3)
+want("lab return over holdout, sign", f"{os_.lab_ret_pct:.1f}% above its first close", os_.lab_ret_pct)
 
 # report
 for hit, label, detail in checks:

@@ -22,16 +22,20 @@ BIO = ("Jay Raviraj Deore is an MBA (Finance) student at the Symbiosis Institute
        "machine learning, at the International Institute of Information Technology. Research interests "
        "cover financial risk, machine learning and financial technology.")
 ABSTRACT = ("Frontier AI laboratories have committed to spend far more than they earn, and listed suppliers carry those commitments as contracted backlog. "
- "Using daily data on 69 US-traded firms from January 2021 to November 2026, a hand-coded measure of frontier-lab dependence (FLD) built from SEC filings, "
+ "Using daily data on 69 US-traded firms from January 2021 to November 2026, a hand-coded measure of frontier-lab dependence (FLD) built from public company filings, "
  "and the contract terms in Anthropic's 2026 registration statement, we study its effect on tail risk. In the backlog era that began in "
  "September 2025, the most lab-dependent firms (Oracle, CoreWeave, Cerebras, AMD and SoftBank) had the largest marginal expected shortfall (-7.1% against -2.9% "
  "for hyperscalers) and the strongest reactions to lab news. The extra risk works through exposure to the AI factor. It disappears once contemporaneous beta and "
- "volatility are controlled for, and panel estimates show no excess tail beta. Average connectedness of the AI complex fell from 81% to 65% while its 99% EVT VaR "
+ "volatility are controlled for, and panel estimates show no excess tail beta. Average connectedness of the AI complex fell from 81% to 65% while its 99% value at risk (VaR), estimated by extreme value theory, "
  "relative to non-AI equities doubled. All five VaR models tested under-cover a lab-dependent basket at the 95% level (7.0% to 10.8% exceedances; three of five "
  "with membership held fixed) but not a non-AI control portfolio. Placebo baskets of AI firms without lab contracts, matched on pre-period risk, are rejected at comparable rates and the lab-dependent basket sits at the 83rd percentile of 500 random AI baskets, so the "
- "under-coverage is a property of AI-factor exposure rather than of lab dependence. Machine-learning models using connectedness, bubble and lab features do not time tail events better than volatility alone (AUC at most 0.59), and lab "
- "dependence adds nothing to a market-based ranking of stress-day losers (AUC 0.82). A contract-level stress test puts first-round losses at 13% to 16% of market "
- "value for Oracle, CoreWeave and Cerebras, far below their realised drawdowns of 65% to 73%. We draw implications for frontier-lab IPOs and risk-model validation.")
+ "under-coverage is a property of AI-factor exposure rather than of lab dependence. Machine-learning models using connectedness, bubble and lab features do not time tail events better than volatility alone (area under the curve at most 0.59), and lab "
+ "dependence adds nothing to a market-based ranking of stress-day losers (0.82). A contract-level stress test puts first-round losses at 13% to 16% of market "
+ "value for Oracle, CoreWeave and Cerebras, far below their realised drawdowns of 65% to 73%. "
+ "In a twenty-five-day holdout that follows the end of the sample, which contains Anthropic's November 2026 listing, the ranking of the "
+ "FLD groups by tail loss is reproduced exactly, the lab-dependence gap is larger than in sample (-3.5 points, p = 0.019), and the lab-dependent group "
+ "is the only one of the four to end the window higher. "
+ "We draw implications for frontier-lab initial public offerings and risk-model validation.")
 HIGHLIGHTS = ["Lab-dependent AI suppliers became the riskiest AI stocks after September 2025",
               "Their extra tail risk runs through AI-factor beta, not a separate crash channel",
               "Standard VaR models under-cover AI suppliers generally, not just lab-dependent ones",
@@ -69,9 +73,9 @@ def build_tables():
     T["gap"] = mdtable(pd.DataFrame([
         ["AI exposure and valuation","Babina et al. (2024); Eisfeldt et al. (2023)","Returns and growth of AI-exposed firms","Risk transfer through lab contracts"],
         ["AI bubbles","Basele et al. (2025); Pastor and Veronesi (2009)","Explosive price episodes","Tail co-movement and model coverage"],
-        ["Systemic risk","Adrian and Brunnermeier (2016); Acharya et al. (2017); Diebold and Yilmaz (2014)","Bank tail spillovers","Application to a contract network outside banking"],
+        ["Systemic risk","Adrian and Brunnermeier (2016); Acharya et al. (2017); Ojea-Ferreiro et al. (2026)","Bank and financial-sector tail spillovers, including from AI","Application to a contract network inside the AI complex"],
         ["Supply-chain links","Cohen and Frazzini (2008); Hertzel et al. (2008); Patatoukas (2012)","Customer news and distress spillovers","Backlogs larger than supplier equity; risk-model tests"],
-        ["Circular AI financing","IMF (2026); Solanki (2026)","Deal mapping, qualitative wrong-way risk","Market-based estimates and stress test from primary filings"],
+        ["Circular AI financing","International Monetary Fund (2026); Solanki (2026)","Deal mapping, qualitative wrong-way risk","Market-based estimates and stress test from primary filings"],
         ["Risk models and ML","Kupiec (1995); Christoffersen (1998); Gu et al. (2020)","VaR backtests; ML return prediction","Coverage and predictability for lab-dependent portfolios"],
     ], columns=["Strand","Representative studies","What is measured","Gap addressed here"]), "Table 1. Position of this study in the literature")
     E = pd.read_csv(OUT/"commitment_network.csv")
@@ -212,6 +216,23 @@ def build_tables():
     I["beta_ai"] = I.beta_ai.map(f); I["offer"] = I.offer.map(lambda v: f"{v:.0f}")
     I.columns = ["Ticker","IPO date","Offer ($)","First-day return (%)","Peak vs offer (%)","Offer to 5 Nov 2026 (%)","Max drawdown (%)","Annualised vol (%)","Beta to AI index","Trading days"]
     T["ipo"] = mdtable(I, "Table 14. Post-IPO risk profile of AI-infrastructure listings")
+    O = pd.read_csv(OUT/"oos_by_group.csv"); OS = pd.read_csv(OUT/"oos_summary.csv").iloc[0]
+    O = pd.DataFrame({"FLD": O.fld.map(str), "Firms": O.n_firms,
+                      "Tail-day mean return, holdout (%)": O.worst_mean.map(lambda v: f(v,2)),
+                      "Tail-day mean return, P2 (%)": O.worst_mean_P2.map(lambda v: f(v,2)),
+                      "Downside beta, holdout": O.down_beta.map(f),
+                      "Downside beta, P2": O.down_beta_P2.map(f),
+                      "Cumulative return, holdout (%)": O.cum_ret.map(lambda v: f(v,2))})
+    T["oos"] = mdtable(O, f"Table 15. Holdout window, 6 November to 11 December 2026 ({OS.n_days:.0f} trading days)",
+        f"Estimated on data the paper's results never used: every trading day between the end of the estimation sample and submission. "
+        f"Tail days are the worst quartile ({OS.kworst:.0f} of {OS.n_days:.0f}) for the "
+        f"equal-weighted core AI index excluding the evaluated firm, which is the finest tail a window this short supports; the P2 columns apply the same "
+        f"definition to the estimation sample, so the two are comparable. Downside beta is estimated on the days when that index was "
+        f"below its median. FLD 3 was the weakest of the four groups on {OS.fld3_weakest_of_worst:.0f} of the {OS.kworst:.0f} worst days. "
+        f"Reshuffling the FLD-3 label among the {int(O.Firms[:3].sum())} AI-complex firms ({OS.nperm:.0f} draws) gives a tail-day gap of "
+        f"{OS.perm_worst_mean_gap:.2f} points (p = {OS.perm_worst_mean_p:.3f}); with the size and leverage controls of Table 10, which are "
+        f"available for {OS.perm_cond_treated:.0f} of the 5 treated firms, {OS.perm_cond_gap:.2f} points (p = {OS.perm_cond_p:.3f}). "
+        f"S&P 500 ETF over the window {OS.ret_spy:+.2f}%, AI index {OS.ret_ai_idx:+.2f}%.")
     T["fld"] = mdtable(pd.DataFrame([
         ["3","Oracle (ORCL)","Reported ~$300bn OpenAI cloud contract; RPO $664bn (Aug 2026)","Press reports; 10-Q RPO"],
         ["3","CoreWeave (CRWV)","OpenAI contracts up to $22.4bn; Nvidia equity; high leverage","10-K/10-Q"],

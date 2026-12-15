@@ -1,15 +1,21 @@
-# The manuscript is unpublished and is not part of the public replication package.
+# Manuscript and working documents: unpublished, not part of the replication package
 drafts/
-
-# Working notes
+RELEASE_NOTES_*.md
 docs/
+*.docx
+*.doc
+*.pdf
 
-# Environments and caches
+# Environments, caches, build output
 .venv/
+venv/
 code/node_modules/
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
 
-# macOS and editor noise
+# Editor and OS noise
 .DS_Store
 .Rhistory
+.vscode/
+.idea/

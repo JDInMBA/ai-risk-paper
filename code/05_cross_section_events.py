@@ -69,7 +69,7 @@ reg = pd.DataFrame(tabs); reg.to_csv(OUT / "cs_regressions.csv", index=False)
 print(reg[["model","N","R2","fld3","fld3_t","fld2","fld2_t","fld1","fld1_t","fld3_minus_fld1","fld3_minus_fld1_p"]].round(3).to_string())
 
 # (b) event study
-EVENTS = [  # date (first trading day of market reaction), label, sign expected for lab-linked suppliers
+EVENTS = [  # reaction date, label, expected sign
  ("2025-01-22","Stargate JV announced (OpenAI/SoftBank/Oracle)","+"),
  ("2025-01-27","DeepSeek R1 efficiency shock","-"),
  ("2025-09-10","Oracle RPO jumps to $455bn (OpenAI contract)","+"),
