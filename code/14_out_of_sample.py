@@ -1,9 +1,10 @@
 """
 14_out_of_sample.py
 Holdout check on every trading day between the end of the estimation sample and the date the
-paper was submitted: 6 November to 11 December 2026, twenty-five days the paper's estimates
-never saw. The window contains the first frontier-lab listing (19 November 2026) and the AI
-sell-offs of 20 November, 4 December and 10 December.
+paper was submitted: 6 November to 18 December 2026, thirty days the paper's estimates
+never saw. The window contains the first frontier-lab listing (19 November 2026), the AI
+sell-offs of 20 November, 4 December and 10 December, Oracle's second-quarter results of
+14 December and the rebound in the AI complex over the final week.
 
 Prices are downloaded once into data/prices_oos.csv and read from that file afterwards, so
 the main results stay reproducible from data/prices.csv alone and this check is reproducible
@@ -22,8 +23,8 @@ import warnings; warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd
 from common import *
 
-OOS_START, OOS_END = "2026-11-06", "2026-12-11"   # first and last trading day of the holdout
-DL_START, DL_END = "2026-11-04", "2026-12-14"     # 5 Nov close is the base for the 6 Nov return
+OOS_START, OOS_END = "2026-11-06", "2026-12-18"   # first and last trading day of the holdout
+DL_START, DL_END = "2026-11-04", "2026-12-19"     # 5 Nov close is the base for the 6 Nov return
 QTAIL, NPERM = 0.25, 1999                         # the finest tail a window this short supports
 LAB = "ANT"                                       # the lab that listed inside the window
 OOS = DATA / "prices_oos.csv"
@@ -57,7 +58,7 @@ if not OOS.exists():
 
 px = pd.read_csv(OOS, index_col=0, parse_dates=True).sort_index()
 r = np.log(px[px["SPY"].notna()]).diff().loc[OOS_START:OOS_END]
-assert len(r) == 25, f"holdout is {len(r)} trading days, expected 25"
+assert len(r) == 30, f"holdout is {len(r)} trading days, expected 30"
 KWORST = int(round(QTAIL * len(r)))
 
 ai = r[CORE_AI].mean(axis=1, skipna=True)          # AI-complex index, as in common.py

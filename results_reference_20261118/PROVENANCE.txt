@@ -65,3 +65,23 @@ Refreshed 19 November
   An earlier 6 December 2026 run of the same script covered 6 November to 4 December only;
   it was superseded by this one so that the holdout ends at the submission date rather than
   ten days before it.
+
+21 December 2026
+----------------
+The holdout of Section 7.10 was extended from 25 to 30 trading days, 6 November to
+18 December 2026, so that it ends on the last completed trading day before submission.
+data/prices_oos.csv was refetched over the longer window and replaces the 25-day file;
+data/prices.csv was not touched, so every estimate in Sections 7.1 to 7.9 is unchanged
+and still reproduces from the November snapshot.
+
+The five added days (14 to 18 December) contain Oracle's second-quarter results of
+14 December and a sharp rebound in the AI complex. They change the holdout as follows:
+  - FLD 3 weakest of the four groups on 8 of the 8 worst AI days (was 6 of 6).
+  - Unconditional tail-day gap -2.48 points, p = 0.059 (was -3.08, p = 0.029), so it
+    now clears 10% but not 5%. Reported as the weakest of the three holdout tests.
+  - Conditional gap -3.33 points, p = 0.012 (was -3.47, p = 0.019).
+  - Downside-beta gap +0.63, p = 0.022 (was +0.56, p = 0.074), now clears 5%.
+  - FLD 3 cumulative +30.4%; FLD 1 also ends higher at +10.0%, so the earlier claim that
+    FLD 3 was the only group to end the window higher was removed from the paper.
+  - Anthropic: 21 trading days, +59.6%, beta to the AI index 0.67 (was 16 days, +25.2%,
+    beta 0.73).

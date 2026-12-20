@@ -23,7 +23,7 @@ BIO = ("Jay Raviraj Deore is an MBA (Finance) student at the Symbiosis Institute
        "cover financial risk, machine learning and financial technology.")
 ABSTRACT = ("Frontier AI laboratories have committed to spend far more than they earn, and listed suppliers carry those commitments as contracted backlog. "
  "Using daily data on 69 US-traded firms from January 2021 to November 2026, a hand-coded measure of frontier-lab dependence (FLD) built from public company filings, "
- "and the contract terms in Anthropic's 2026 registration statement, we study its effect on tail risk. In the backlog era that began in "
+ "and the contract terms in Anthropic's 2026 registration statement, I study its effect on tail risk. In the backlog era that began in "
  "September 2025, the most lab-dependent firms (Oracle, CoreWeave, Cerebras, AMD and SoftBank) had the largest marginal expected shortfall (-7.1% against -2.9% "
  "for hyperscalers) and the strongest reactions to lab news. The extra risk works through exposure to the AI factor. It disappears once contemporaneous beta and "
  "volatility are controlled for, and panel estimates show no excess tail beta. Average connectedness of the AI complex fell from 81% to 65% while its 99% value at risk (VaR), estimated by extreme value theory, "
@@ -32,10 +32,10 @@ ABSTRACT = ("Frontier AI laboratories have committed to spend far more than they
  "under-coverage is a property of AI-factor exposure rather than of lab dependence. Machine-learning models using connectedness, bubble and lab features do not time tail events better than volatility alone (area under the curve at most 0.59), and lab "
  "dependence adds nothing to a market-based ranking of stress-day losers (0.82). A contract-level stress test puts first-round losses at 13% to 16% of market "
  "value for Oracle, CoreWeave and Cerebras, far below their realised drawdowns of 65% to 73%. "
- "In a twenty-five-day holdout that follows the end of the sample, which contains Anthropic's November 2026 listing, the ranking of the "
- "FLD groups by tail loss is reproduced exactly, the lab-dependence gap is larger than in sample (-3.5 points, p = 0.019), and the lab-dependent group "
- "is the only one of the four to end the window higher. "
- "We draw implications for frontier-lab initial public offerings and risk-model validation.")
+ "In a thirty-day holdout that follows the end of the sample, which contains Anthropic's November 2026 listing, the ranking of the "
+ "FLD groups by tail loss is reproduced exactly, the lab-dependent group is the weakest of the four on every one of the eight worst days, "
+ "and the lab-dependence gap conditional on size and leverage is larger than in sample (-3.3 points, p = 0.012). "
+ "I draw implications for frontier-lab initial public offerings and risk-model validation.")
 HIGHLIGHTS = ["Lab-dependent AI suppliers became the riskiest AI stocks after September 2025",
               "Their extra tail risk runs through AI-factor beta, not a separate crash channel",
               "Standard VaR models under-cover AI suppliers generally, not just lab-dependent ones",
@@ -83,9 +83,9 @@ def build_tables():
     e.columns = ["Lab","Supplier","Commitment ($bn)","Source / legal status","Market value 5 Nov 2026 ($bn)","Commitment / market value (%)"]
     for c in ["Commitment ($bn)","Market value 5 Nov 2026 ($bn)","Commitment / market value (%)"]: e[c] = e[c].map(lambda v: f"{v:.1f}")
     MCAP_NOTE = (" Market values use the latest weighted-average diluted share count in SEC XBRL filings, the only"
-                 " share series in our data; against point-in-time shares outstanding this differs by about 2% to 5%"
+                 " share series in my data; against point-in-time shares outstanding this differs by about 2% to 5%"
                  " for the large-cap suppliers, which does not affect the ranking or any conclusion. Cerebras is the"
-                 " exception, because its weighted-average count straddles the May 2026 IPO, so we use the 228.2"
+                 " exception, because its weighted-average count straddles the May 2026 IPO, so I use the 228.2"
                  " million class A, B and N shares outstanding in its June 2026 10-Q.")
     T["network"] = mdtable(e, "Table 2. Frontier-lab commitments to listed suppliers",
         "Anthropic amounts are minimum commitments from its Form S-1/A (2 November 2026); the Broadcom figure is rent under an equipment lease of which a portion was assigned to a financial partner. OpenAI amounts come from supplier filings, company announcements or press reports; rows marked 'Analyst estimate' enter only the extended stress scenario." + MCAP_NOTE)
@@ -126,7 +126,7 @@ def build_tables():
     rows.append(["N"] + [str(int(reg.loc[m,"N"])) for m,_,_ in sel]); rows.append(["R-squared"] + [f(reg.loc[m,"R2"]) for m,_,_ in sel])
     T["cs"] = mdtable(pd.DataFrame(rows, columns=["Dependent variable (P2)"] + [f"{a}, {b}" for _,a,b in sel]),
         "Table 6. Cross-sectional regressions of P2 tail measures on FLD groups",
-        "Coefficients only; control group FLD 0 is the omitted category. P1 controls: P1 beta (P1 ES for the ES model), log market value and leverage at the end of P1; the controls require SEC balance-sheet data and a P1 price history, which nine firms lack: CoreWeave and Cerebras listed after P1; SoftBank is an unsponsored ADR with no SEC filings; ASML and TSMC report under IFRS without a comparable diluted-share concept; and Berkshire Hathaway, Visa, Verizon and ExxonMobil are missing one of the two inputs. N falls from 69 to 60, and FLD 3 contains only AMD and Oracle. P2 controls: contemporaneous P2 beta and annualised volatility, and log market value. We do not report HC3 t-statistics for the FLD-3 dummy: with two observations on the dummy and six regressors the two residuals nearly cancel, so the HC3 standard error (0.71 for MES) falls below the classical one (1.11) and overstates precision. Inference is the permutation p-value, which reshuffles the FLD-3 label among AI firms over 2,000 draws and is unaffected by that problem. The FLD 3 - FLD 1 p-value is reported for completeness and shares the HC3 limitation.")
+        "Coefficients only; control group FLD 0 is the omitted category. P1 controls: P1 beta (P1 ES for the ES model), log market value and leverage at the end of P1; the controls require SEC balance-sheet data and a P1 price history, which nine firms lack: CoreWeave and Cerebras listed after P1; SoftBank is an unsponsored ADR with no SEC filings; ASML and TSMC report under IFRS without a comparable diluted-share concept; and Berkshire Hathaway, Visa, Verizon and ExxonMobil are missing one of the two inputs. N falls from 69 to 60, and FLD 3 contains only AMD and Oracle. P2 controls: contemporaneous P2 beta and annualised volatility, and log market value. I do not report HC3 t-statistics for the FLD-3 dummy: with two observations on the dummy and six regressors the two residuals nearly cancel, so the HC3 standard error (0.71 for MES) falls below the classical one (1.11) and overstates precision. Inference is the permutation p-value, which reshuffles the FLD-3 label among AI firms over 2,000 draws and is unaffected by that problem. The FLD 3 - FLD 1 p-value is reported for completeness and shares the HC3 limitation.")
     pb = pd.read_csv(OUT/"tail_beta_panel.csv")
     pb["excess_tail_beta"] = pb.excess_tail_beta.map(f); pb["t"] = pb.t.map(f); pb["p"] = pb.p.map(lambda v: f(v,3))
     pb["n_firms"] = pb.n_firms.map(lambda v: "" if pd.isna(v) else str(int(v)))
@@ -223,7 +223,7 @@ def build_tables():
                       "Downside beta, holdout": O.down_beta.map(f),
                       "Downside beta, P2": O.down_beta_P2.map(f),
                       "Cumulative return, holdout (%)": O.cum_ret.map(lambda v: f(v,2))})
-    T["oos"] = mdtable(O, f"Table 15. Holdout window, 6 November to 11 December 2026 ({OS.n_days:.0f} trading days)",
+    T["oos"] = mdtable(O, f"Table 15. Holdout window, 6 November to 18 December 2026 ({OS.n_days:.0f} trading days)",
         f"Estimated on data the paper's results never used: every trading day between the end of the estimation sample and submission. "
         f"Tail days are the worst quartile ({OS.kworst:.0f} of {OS.n_days:.0f}) for the "
         f"equal-weighted core AI index excluding the evaluated firm, which is the finest tail a window this short supports; the P2 columns apply the same "
@@ -352,13 +352,13 @@ def vik_trim(name, txt):
         txt = re.sub(r"Their equity carried a claim on the labs' expected growth.*?at once\.", "Their equity carried a claim on the labs' expected growth, so a stress test built only from signed contracts understates exposure.", txt, flags=re.S)
     if name == "07_results.md":
         # practitioner variants: conclusion only
-        txt = re.sub(r"We base inference on the permutation test rather than on the regression standard errors,.*?gives p-values of 0\.067 for MES, 0\.168 for ES and 0\.102 for tail dependence\. None of the three is significant at 5%; MES is significant at 10%\.",
+        txt = re.sub(r"I base inference on the permutation test rather than on the regression standard errors,.*?gives p-values of 0\.067 for MES, 0\.168 for ES and 0\.102 for tail dependence\. None of the three is significant at 5%; MES is significant at 10%\.",
             "Inference rests on a permutation test that reshuffles the FLD-3 label among AI firms, because only AMD and Oracle carry the FLD-3 dummy in this sample and regression standard errors on a two-observation dummy overstate precision. The permutation p-values are 0.067 for MES, 0.168 for ES and 0.102 for tail dependence, so none is significant at 5% and only MES is significant at 10%.", txt, flags=re.S)
         # compress prose, keep the table
         txt = re.sub(r"The comparison that identifies H4 is not the control index,.*?control index still passes at 95%\.",
             "The control index differs from the lab-dependent basket in sector, beta and volatility at once, so it cannot separate lab dependence from AI-factor exposure. Table 10 therefore repeats the exercise on two baskets of AI firms with no material lab contract, one matched to the fixed-member FLD-3 basket on P1 beta and expected shortfall and one holding the highest-beta FLD-1 firms, using identical models and forecast dates. Both placebos fail: the matched basket for 1 of 5 models at 95% and 3 of 5 at 99%, the high-beta basket for 2 of 5 and 4 of 5, the latter worse than the FLD-3 basket's 3 of 5, while the control index still passes at 95%. Against 500 random FLD-1 baskets the FLD-3 breach rate sits at the 83rd percentile, inside the AI distribution rather than outside it.", txt, flags=re.S)
-        txt = re.sub(r"We therefore accept H4 as a statement about AI-infrastructure equity.*?not the counterparty\.",
-            "We therefore accept H4 as a statement about AI-infrastructure equity and reject the stronger reading that lab dependence is what the models miss. Standard VaR models under-covered AI suppliers whether or not they held frontier-lab contracts, while covering non-AI equities adequately, so the failure tracks the AI factor's volatility regime. For a risk manager the unit of validation is the AI factor exposure, not the counterparty.", txt, flags=re.S)
+        txt = re.sub(r"I therefore accept H4 as a statement about AI-infrastructure equity.*?not the counterparty\.",
+            "I therefore accept H4 as a statement about AI-infrastructure equity and reject the stronger reading that lab dependence is what the models miss. Standard VaR models under-covered AI suppliers whether or not they held frontier-lab contracts, while covering non-AI equities adequately, so the failure tracks the AI factor's volatility regime. For a risk manager the unit of validation is the AI factor exposure, not the counterparty.", txt, flags=re.S)
     if name == "00_exec_summary.md":
         # Vikalpa repeats its setup
         paras = [p for p in txt.split("\n\n") if p.strip()]
@@ -368,17 +368,17 @@ def vik_trim(name, txt):
                 "non-cancelable, against trailing revenue of about $35 billion and contracted customer revenue of $13.8 billion. "
                 "Commitments are 25 times revenue. Customers can cut their spending quickly; the lab cannot. For the suppliers the "
                 "backlog is therefore a loan-like exposure to a customer whose ability to pay depends on the same AI demand that "
-                "drives the suppliers' own share prices, which risk managers call wrong-way risk. We examine whether this shows up "
+                "drives the suppliers' own share prices, which risk managers call wrong-way risk. I examine whether this shows up "
                 "in market data, whether standard risk models capture it and whether machine learning can predict it, using 69 "
                 "US-traded firms from January 2021 to November 2026.")
         keep = [p for p in paras if p.startswith("Four results matter") or p.startswith("The implications are direct")]
         txt = "\n\n".join([lead] + keep)
     if name == "03_background.md":
         txt = re.sub(r"The commitments are not uniformly unconditional, and the filing says so\..*?carry no termination right\.",
-            "The commitments are not uniformly unconditional. The filing discloses that about $213.8 billion, roughly 24% of the total, sits in arrangements subject to exercisable termination rights, leaving $681.6 billion non-cancelable, or 19 times trailing revenue. The wrong-way exposure should be read against that non-cancelable balance, and the cancelable share is what calibrates the haircut in our stress test.", txt, flags=re.S)
+            "The commitments are not uniformly unconditional. The filing discloses that about $213.8 billion, roughly 24% of the total, sits in arrangements subject to exercisable termination rights, leaving $681.6 billion non-cancelable, or 19 times trailing revenue. The wrong-way exposure should be read against that non-cancelable balance, and the cancelable share is what calibrates the haircut in my stress test.", txt, flags=re.S)
     if name == "04_hypotheses_data.md":
-        txt = re.sub(r" We use an ordinal score rather than a dollar exposure because.*?Section 7\.8\.", " An ordinal score is used because several OpenAI contract values are not disclosed in filings.", txt, flags=re.S)
-        txt = re.sub(r" We test this against two comparisons: non-AI control firms,.*?AI-factor exposure\.", " We test this against both non-AI control firms and placebo baskets of AI firms without material lab contracts matched on pre-period risk, which tells us whether any shortfall is specific to lab dependence.", txt, flags=re.S)
+        txt = re.sub(r" I use an ordinal score rather than a dollar exposure because.*?Section 7\.8\.", " An ordinal score is used because several OpenAI contract values are not disclosed in filings.", txt, flags=re.S)
+        txt = re.sub(r" I test this against two comparisons: non-AI control firms,.*?AI-factor exposure\.", " I test this against both non-AI control firms and placebo baskets of AI firms without material lab contracts matched on pre-period risk, which tells us whether any shortfall is specific to lab dependence.", txt, flags=re.S)
     if name == "09_robustness.md" and "Fourth, the universe" in txt:
         txt = re.sub(r"Fourth, the universe was chosen in 2026.*?with that in mind\.", "Fourth, the universe was chosen in 2026 with hindsight, SoftBank enters through an over-the-counter ADR, and several specifications are reported, so p-values near 0.05 should be read with care.", txt, flags=re.S)
     if name == "08_implications.md":

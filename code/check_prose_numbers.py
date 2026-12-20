@@ -99,14 +99,21 @@ for g in (3, 2, 1, 0):
     want(f"holdout downside beta, FLD {g}", f"{og.loc[g,'down_beta']:.2f}", og.loc[g, "down_beta"])
     want(f"in-sample tail-day return, FLD {g}", f"{abs(og.loc[g,'worst_mean_P2']):.2f}%", og.loc[g, "worst_mean_P2"])
     want(f"in-sample downside beta, FLD {g}", f"{og.loc[g,'down_beta_P2']:.2f}", og.loc[g, "down_beta_P2"])
-want("holdout FLD-3 cumulative return", f"+{og.loc[3,'cum_ret']:.2f}%", og.loc[3, "cum_ret"])
+want("holdout FLD-3 cumulative return", f"returned {og.loc[3,'cum_ret']:.1f}%", og.loc[3, "cum_ret"])
 want("holdout FLD-2 cumulative return", f"{abs(og.loc[2,'cum_ret']):.2f}%", og.loc[2, "cum_ret"])
+want("holdout FLD-1 cumulative return", f"{og.loc[1,'cum_ret']:.1f}%", og.loc[1, "cum_ret"])
+want("holdout downside-beta gap p", f"(p = {os_.perm_down_beta_p:.3f})", os_.perm_down_beta_p)
+want("holdout Nasdaq-100 ETF return", f"ETF gained {os_.ret_qqq:.1f}%", os_.ret_qqq)
 want("holdout S&P 500 ETF return", f"{abs(os_.ret_spy):.2f}%", os_.ret_spy)
 want("holdout length", f"{os_.n_days:.0f} trading days", os_.n_days)
-want("holdout tail-day count", "six worst days", os_.kworst)
-want("lab trading days", f"first {('sixteen' if os_.lab_days == 16 else os_.lab_days)} trading days", os_.lab_days)
-assert og.loc[3, "cum_ret"] > 0 and (og.drop(index=3).cum_ret < 0).all(), \
-    "prose says FLD 3 is the only group to end the window higher; results disagree"
+want("holdout tail-day count", "eight worst days", os_.kworst)
+want("lab trading days", f"first {('twenty-one' if os_.lab_days == 21 else os_.lab_days)} trading days", os_.lab_days)
+assert og.cum_ret.idxmax() == 3, \
+    "prose says FLD 3 led the window; results disagree"
+assert os_.fld3_weakest_of_worst == os_.kworst, \
+    "prose says FLD 3 was weakest on every one of the worst days; results disagree"
+assert os_.perm_worst_mean_p > 0.05 >= os_.perm_cond_p and os_.perm_down_beta_p <= 0.05, \
+    "prose says the unconditional tail test clears 10% but not 5% while the conditional and beta tests clear 5%; results disagree"
 want("holdout permutation gap", f"{abs(os_.perm_worst_mean_gap):.2f} percentage points", os_.perm_worst_mean_gap)
 want("holdout permutation p", f"(p = {os_.perm_worst_mean_p:.3f})", os_.perm_worst_mean_p)
 want("holdout conditional gap", f"{abs(os_.perm_cond_gap):.2f} points", os_.perm_cond_gap)
